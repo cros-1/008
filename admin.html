@@ -1,0 +1,48 @@
+
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="header"><h2 class="brand3d">لوحة التحكم</h2>
+<div class="controls"><a href="index.html" class="btn">الواجهة</a><button id="logoutBtn" class="btn">تسجيل خروج</button></div></header>
+<main class="wrap">
+<section class="section"><h3>الثيم</h3><select id="themeSelect" class="btn"></select><button id="saveTheme" class="btn">حفظ الثيم</button></section>
+<section class="section"><h3>الروابط السريعة</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkTitle" placeholder="العنوان" class="btn" style="background:#223;">
+<input id="linkURL" placeholder="الرابط https://" class="btn" style="background:#223;flex:1">
+<input id="linkEmoji" placeholder="رمز اختياري" class="btn" style="background:#223;width:130px">
+<button id="addLink" class="btn">إضافة</button></div>
+<div id="linksList" class="grid" style="margin-top:12px;"></div></section>
+<section class="section"><h3>الإعلانات</h3>
+<div style="display:flex;gap:8px;"><input id="adText" placeholder="نص الإعلان" class="btn" style="background:#223;flex:1">
+<button id="addAd" class="btn">نشر</button></div>
+<div id="adsList" class="grid" style="margin-top:12px;"></div></section>
+<section class="section"><h3>لوحات الشرف</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="hTitle" placeholder="عنوان اللوحة" class="btn" style="background:#223;">
+<input id="hCenter" placeholder="المركز/القطاع" class="btn" style="background:#223;">
+<input id="hMembers" placeholder="الأعضاء (مفصولة بفواصل)" class="btn" style="background:#223;flex:1">
+<select id="hIcon" class="btn"><option value="shield">درع</option><option value="trophy">كأس</option><option value="star">نجمة</option><option value="crown">تاج</option></select>
+<input id="hColor" type="color" value="#f5c542" class="btn" style="width:120px">
+<button id="addHonor" class="btn">إضافة</button></div>
+<div id="honorList" class="grid" style="margin-top:12px;"></div></section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js";
+import { firebaseConfig } from './firebase-config.js'; import { THEMES } from './themes.js';
+const app = initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app);
+onAuthStateChanged(auth,(u)=>{ if(!u){ location.href="login.html"; } });
+const sel=document.getElementById('themeSelect'); THEMES.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);});
+document.getElementById('saveTheme').onclick=async()=>{ const t=THEMES.find(x=>x.id===sel.value); if(!t) return; await set(ref(db,'settings/theme'), t.id); await set(ref(db,'settings/themeVars'), t.vars); alert('تم حفظ الثيم'); };
+const linksRef=ref(db,'links'); const listDiv=document.getElementById('linksList');
+document.getElementById('addLink').onclick=async()=>{ const title=document.getElementById('linkTitle').value.trim(); const url=document.getElementById('linkURL').value.trim(); const emoji=document.getElementById('linkEmoji').value.trim(); if(!title||!url) return alert('أدخل العنوان والرابط'); await push(linksRef,{title,url,emoji}); document.getElementById('linkTitle').value='';document.getElementById('linkURL').value='';document.getElementById('linkEmoji').value='';};
+onValue(linksRef,snap=>{ listDiv.innerHTML=''; const obj=snap.val()||{}; Object.entries(obj).forEach(([id,l])=>{ const card=document.createElement('div'); card.className='card'; card.innerHTML=`<div class='title'>${l.title||''}</div><div class='subtitle'>${l.url||''}</div><button class='btn' data-id='${id}'>حذف</button>`; card.querySelector('button').onclick=()=>remove(ref(db,'links/'+id)); listDiv.appendChild(card); }); });
+const adsRef=ref(db,'ads'); const adsList=document.getElementById('adsList');
+document.getElementById('addAd').onclick=async()=>{ const text=document.getElementById('adText').value.trim(); if(!text) return; await push(adsRef,{text,ts:Date.now()}); document.getElementById('adText').value='';};
+onValue(adsRef,snap=>{ adsList.innerHTML=''; const obj=snap.val()||{}; Object.entries(obj).forEach(([id,a])=>{ const card=document.createElement('div'); card.className='card'; card.innerHTML=`<div class='title'>${a.text||''}</div><button class='btn' data-id='${id}'>حذف</button>`; card.querySelector('button').onclick=()=>remove(ref(db,'ads/'+id)); adsList.appendChild(card); }); });
+const honorRef=ref(db,'honor'); const honorList=document.getElementById('honorList');
+document.getElementById('addHonor').onclick=async()=>{ const title=document.getElementById('hTitle').value.trim(); const center=document.getElementById('hCenter').value.trim(); const members=document.getElementById('hMembers').value.trim(); const icon=document.getElementById('hIcon').value; const iconColor=document.getElementById('hColor').value; if(!title) return alert('أدخل عنوان اللوحة'); await push(honorRef,{title,center,members,icon,iconColor,ts:Date.now()}); ['hTitle','hCenter','hMembers'].forEach(id=>document.getElementById(id).value='');};
+onValue(honorRef,snap=>{ honorList.innerHTML=''; const obj=snap.val()||{}; Object.entries(obj).forEach(([id,b])=>{ const card=document.createElement('div'); card.className='card'; card.innerHTML=`<div class='title'>${b.title||''}</div><div class='subtitle'>${b.center||''} — ${b.members||''}</div><button class='btn' data-id='${id}'>حذف</button>`; card.querySelector('button').onclick=()=>remove(ref(db,'honor/'+id)); honorList.appendChild(card); }); });
+document.getElementById('logoutBtn').onclick=()=>signOut(auth);
+</script></body></html>

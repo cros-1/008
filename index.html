@@ -1,0 +1,33 @@
+
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قطاع عمليات وسط الرياض</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="header"><h1 class="brand3d">قطاع عمليات وسط الرياض</h1>
+<div class="controls"><button id="toggleTheme" class="btn">تبديل النمط</button><a href="login.html" class="btn">لوحة التحكم</a></div></header>
+<main class="wrap">
+<section id="honorSection" class="section hidden"><h3>لوحات الشرف</h3><div id="honorGrid" class="grid"></div></section>
+<section class="section"><div class="linkbar" id="linksBar"></div></section>
+<section id="adsSection" class="section hidden"><div class="marquee"><span id="adsMarquee"></span></div></section>
+</main>
+<footer class="footer">منصة قطاع عمليات وسط الرياض</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js";
+import { firebaseConfig } from './firebase-config.js';
+import { trophySVG, shieldSVG, starSVG, crownSVG } from './icons.js';
+const app = initializeApp(firebaseConfig); const db = getDatabase(app);
+const qs = s=>document.querySelector(s);
+const applyTheme = (vars)=>{ if(!vars) return; for(const k in vars){ document.documentElement.style.setProperty(k, vars[k]); } };
+onValue(ref(db,'settings'), snap=>{ const val = snap.val() || {}; if(val.themeVars) applyTheme(val.themeVars); });
+qs('#toggleTheme').onclick=()=>{ const cur = document.documentElement.dataset.mode || 'light'; const next = cur==='dark'?'light':'dark'; document.documentElement.dataset.mode = next; localStorage.setItem('mode',next); document.body.classList.toggle('dark', next==='dark'); };
+const saved = localStorage.getItem('mode')||'light'; document.documentElement.dataset.mode = saved; if(saved==='dark') document.body.classList.add('dark');
+const linksBar = qs('#linksBar');
+onValue(ref(db,'links'), snap=>{ linksBar.innerHTML=''; const arr = snap.val()||[]; arr.forEach(l=>{ if(!l||!l.title||!l.url) return; const a=document.createElement('a'); a.className='linkBtn'; a.href=l.url; a.target="_blank"; a.rel="noopener"; a.textContent=l.title + (l.emoji?(" "+l.emoji):""); linksBar.appendChild(a); }); });
+const adsSection = qs('#adsSection'); const adsSpan = qs('#adsMarquee');
+onValue(ref(db,'ads'), snap=>{ const arr = snap.val()||[]; if(arr.length){ adsSection.classList.remove('hidden'); adsSpan.textContent=arr.map(a=>a.text).join(' • ');} else { adsSection.classList.add('hidden'); } });
+const honorSection = qs('#honorSection'); const honorGrid = qs('#honorGrid');
+onValue(ref(db,'honor'), snap=>{ const boards=snap.val()||[]; honorGrid.innerHTML=''; if(!boards.length){ honorSection.classList.add('hidden'); return;} honorSection.classList.remove('hidden'); boards.forEach(b=>{ const card=document.createElement('div'); card.className='card'; const iconBox=document.createElement('div'); iconBox.className='iconBox'; const color=b.iconColor||"#f5c542"; let svg=shieldSVG(color); if(b.icon==='trophy') svg=trophySVG(color); else if(b.icon==='star') svg=starSVG(color); else if(b.icon==='crown') svg=crownSVG(color); iconBox.innerHTML=svg; const title=document.createElement('div'); title.className='title'; title.textContent=b.title||'لوحة شرف'; const sub=document.createElement('div'); sub.className='subtitle'; sub.textContent=[b.center,b.members].filter(Boolean).join(" — "); card.append(iconBox,title,sub); honorGrid.appendChild(card); }); });
+</script>
+</body></html>

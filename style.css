@@ -1,0 +1,12 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+:root{--primary:#3b82f6;--bg:#0b1220;--surface:#0f1a2f;--text:#e7eefc;--muted:#9bb4ff;--radius:16px;--shadow:0 8px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:'Tajawal',system-ui,Arial;background:radial-gradient(800px 500px at 10% -10%,color-mix(in oklab,var(--primary) 16%,transparent),transparent 60%),linear-gradient(160deg,var(--bg),var(--surface));color:var(--text)}
+.header{padding:32px 16px;text-align:center}.brand3d{font-size:clamp(28px,5vw,54px);line-height:1;margin:0;letter-spacing:.5px;background:linear-gradient(140deg,#fff,color-mix(in oklab,var(--primary) 60%,#fff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.controls{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:10px}.btn{background:linear-gradient(180deg,color-mix(in oklab,var(--primary) 90%,#fff),color-mix(in oklab,var(--primary) 50%,#000));border:none;color:#fff;padding:10px 18px;border-radius:20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s ease}.btn:active{transform:translateY(2px)}
+.wrap{width:min(1100px,92%);margin:0 auto;padding:12px}.section{background:color-mix(in oklab,var(--surface) 96%,#000);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:linear-gradient(180deg,color-mix(in oklab,var(--surface) 70%,#000),color-mix(in oklab,var(--surface) 95%,#000));border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);text-align:center}
+.iconBox{display:flex;justify-content:center;align-items:center;height:90px}.title{font-weight:800;margin:8px 0 4px}.subtitle{opacity:.8;font-size:.9rem}
+.linkbar{display:flex;gap:12px;flex-wrap:wrap}.linkBtn{flex:1 1 200px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,color-mix(in oklab,var(--surface) 40%,#000),color-mix(in oklab,var(--surface) 80%,#000));border-radius:14px;padding:12px;color:var(--text);box-shadow:var(--shadow)}
+.marquee{overflow:hidden;white-space:nowrap}.marquee span{display:inline-block;padding-inline:30px;animation:mar 18s linear infinite}@keyframes mar{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.footer{text-align:center;color:color-mix(in oklab,var(--text) 70%,#000);padding:30px 10px;font-size:.95rem}.hidden{display:none!important}
